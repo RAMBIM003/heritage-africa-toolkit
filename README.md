@@ -1,95 +1,76 @@
 Heritage Africa Toolkit 🌍
-
-Autonomous AI-Driven Video Content Pipeline
-
 Overview
 
-The Heritage Africa Toolkit is an enterprise-grade, AI-driven media processing solution designed to bridge the gap between raw cinematic footage and brand-consistent social media assets. By leveraging OpenAI’s CLIP (ViT-B/32) and FFmpeg 8.0.1, the system autonomously identifies and extracts "Golden Moments" from raw video files based on Brand DNA, producing concise highlight reels optimized for distribution.
+The Heritage Africa Toolkit is a Python-based, AI-driven video content pipeline that transforms raw cinematic footage into brand-consistent highlight reels. It leverages OpenAI’s CLIP (ViT-B/32) and FFmpeg 8.0.1 to autonomously identify and compile the top “Golden Moments” based on brand DNA.
 
-Key highlights:
+The system consists of multiple independent modules that handle:
 
-AI-powered semantic analysis of video frames.
+AI Analysis – Frame-by-frame semantic scoring against brand keywords.
 
-Brand-specific moment extraction and scoring.
+Video Processing – Automatic trimming and stitching of top moments.
 
-Automated trimming, stitching, and cloud distribution.
-
-Modular, extensible, and production-ready architecture.
+Cloud Upload – Uploads final highlights to Cloudinary.
 
 Objectives
 
-Autonomously identify cinematic moments aligned with brand identity.
+Automatically detect cinematic highlights from raw video footage.
 
-Score video segments based on semantic and visual relevance.
+Score each segment based on brand-specific semantic and visual criteria.
 
-Produce a 15-second Master Highlight Reel for social media.
+Generate a 15-second Master Highlight Reel for social media distribution.
 
-Enable rapid reconfiguration for different brands without altering core code.
+Maintain modular, extensible architecture for multiple brand profiles.
 
-Ensure secure and efficient cloud-based distribution via Cloudinary.
+Securely manage API keys and temporary files.
 
-Project Architecture
+Architecture
 Heritage-Africa-Toolkit/
 ├── app.py                 # Core Flask application and orchestration
-├── ai_engine.py           # Neural network analysis and scoring
+├── ai_engine.py           # AI analysis and scoring module
 ├── config.py              # Brand DNA and configuration hub
 ├── init_cloudinary.py     # Cloudinary initialization and credential verification
 ├── tasks.py               # Background task management
-├── test_upload.py         # Upload pipeline testing utilities
+├── test_upload.py         # Upload pipeline testing
 ├── processor/             # Modular processing sub-system
 │   ├── scoring.py         # Confidence score normalization
 │   ├── assembly.py        # FFmpeg segment stitching and editing
-│   ├── video.py           # Video metadata extraction utilities
-│   └── upload.py          # Cloudinary SDK wrapper and chunked uploads
+│   ├── video.py           # Metadata extraction utilities
+│   └── upload.py          # Cloudinary SDK wrapper
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 
 Module Responsibilities:
 
-Module	Role
-app.py	Central Flask server; routes uploads; coordinates AI Engine & Cloudinary interaction.
-ai_engine.py	Loads CLIP model; performs frame-by-frame semantic scoring; selects top moments.
-config.py	Defines Brand DNA, search biases, color profiles, and output formats.
-init_cloudinary.py	Verifies API credentials; ensures cloud environment readiness.
-tasks.py	Manages background processing tasks.
-test_upload.py	Automates testing of the upload pipeline.
-processor/	Modular “Surgical Tools” for trimming, stitching, scoring, and uploading.
-The AI & Auto-Trim Pipeline
+app.py – Handles Flask server, file ingestion, and module orchestration.
 
-Ingestion: Raw footage is uploaded via the Flask dashboard (app.py).
+ai_engine.py – Performs semantic scoring of each video frame using CLIP.
 
-Inference: ai_engine.py analyzes every frame, assigning a Brand Match Score based on semantic alignment with brand keywords (e.g., "Safari," "Golden Hour").
+config.py – Stores brand-specific search biases, color profiles, and output formats.
 
-Surgical Trimming: Top 3 cinematic segments are identified, ensuring a 5-second buffer between clips.
+init_cloudinary.py – Ensures Cloudinary credentials are valid before uploads.
 
-Master Stitching: assembly.py uses FFmpeg to cut and join segments into a 15-second Master Highlight Reel.
+tasks.py / test_upload.py – Background task management and upload testing.
 
-Cloud Distribution: upload.py pushes the final highlight to a brand-specific Cloudinary folder.
+processor/ – Modular tools for scoring, FFmpeg assembly, metadata extraction, and uploads.
 
 Environment Configuration
 
-Dependencies:
-
-Python 3.14+
-
-PyTorch (CUDA recommended for faster inference)
-
-FFmpeg 8.0.1 (must be in system PATH)
-
-Environment Variables:
-
-Rename .env.example to .env and include your Cloudinary credentials:
+Create a .env file in the project root:
 
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 
-Security:
+Important: Do not commit .env to source control.
 
-.gitignore excludes .env, __pycache__/, and temp_uploads/.
+System Requirements:
 
-.
+Python 3.14+
+
+FFmpeg 8.0.1 in system PATH
+
+PyTorch (CUDA recommended for faster AI inference)
 
 Installation & Setup
 git clone https://github.com/RAMBIM003/heritage-africa-toolkit.git
@@ -97,25 +78,34 @@ cd heritage-africa-toolkit
 python -m venv venv
 source venv/Scripts/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+Running the Modules
 
-Run the Toolkit:
+Each script runs independently:
 
-python app.py
+Module	File	Command	Notes
+Core App	app.py	python app.py	Runs Flask server, web dashboard
+AI Engine	ai_engine.py	Imported by app	Performs scoring; not standalone
+Cloud Init	init_cloudinary.py	python init_cloudinary.py	Validates Cloudinary credentials
+Background Tasks	tasks.py	python tasks.py	Optional automation
+Upload Testing	test_upload.py	python test_upload.py	Test Cloudinary upload pipeline
+Pipeline Endpoints
 
-Upload videos via the Flask web dashboard and watch the AI pipeline generate highlight reels.
+The toolkit exposes internal Flask routes for automated processing:
 
-Testing
+Pipeline Step	Endpoint	Description
+Upload & Ingest	POST /upload	Upload raw footage via dashboard
+AI Scoring	POST /ai/score	Assign brand-match scores per frame
+Segment Trimming	Internal (FFmpeg via assembly.py)	Cuts top cinematic segments
+Master Highlight Stitch	Internal (assembly.py)	Concatenates top segments into 15s reel
+Cloud Upload	POST /cloud/upload	Pushes final reel to brand-specific Cloudinary folder
+Security Considerations
 
-Use test_upload.py for automated upload pipeline tests.
+All credentials are stored in environment variables.
 
-Monitor logs for AI scoring, trimming, and Cloudinary uploads.
+Temporary upload directories (temp_uploads/) are excluded via .gitignore.
 
-Verify output in the brand-specific Cloudinary folder.
-
-Optional: Use Postman or curl to verify endpoint functionality.
+AI logic, file I/O, and web routing are separated to ensure modularity and maintainability.
 
 
 
-Separation of AI inference, file I/O, and web routing ensures modular, maintainable code.
 
-Designed for enterprise-grade media processing while minimizing local storage overhead.
